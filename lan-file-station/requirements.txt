@@ -1,0 +1,5 @@
+qrcode==8.2
+Pillow==13.0.0
+pystray==0.19.5
+colorama==0.4.6
+six==1.17.0

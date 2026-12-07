@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827"><title>局域网文件驿站</title>
+<style>
+:root{font-family:system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#e9eef8;background:#0b1020;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#192d50 0,transparent 45%),#0b1020}
+.container{max-width:1050px;margin:0 auto;padding:34px 22px 70px}
+.header{display:flex;align-items:center;gap:15px;margin-bottom:26px}.brand{height:49px;width:49px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#5e8cfa,#9b72ff);font-size:24px;font-weight:800;box-shadow:0 10px 34px #667cff33}
+.header h1{font-size:25px;letter-spacing:.3px;margin:0 0 4px}.muted{color:#9eacc4}.header p{margin:0;font-size:13px}.state{margin-left:auto;color:#a8f1ca;background:#102a27;border:1px solid #225343;padding:7px 12px;border-radius:100px;font-size:12px;white-space:nowrap}
+.welcome{padding:20px 22px;border:1px solid #24334f;border-radius:18px;background:#111c30;margin-bottom:18px;line-height:1.6}.welcome strong{font-size:16px}.welcome p{margin:4px 0 0;font-size:13px;color:#a6b7d2}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{border:1px solid #273450;border-radius:20px;background:#111a2c;box-shadow:0 12px 35px #00000028;overflow:hidden}.card .top{padding:23px 24px 18px;border-bottom:1px solid #24314a}.top h2{font-size:19px;margin:0 0 5px}.top p{margin:0;color:#97a7c2;font-size:13px}.content{padding:22px 24px}
+.drop{border:2px dashed #395075;border-radius:17px;padding:35px 14px;text-align:center;cursor:pointer;background:#14233b;transition:.15s ease}.drop:hover,.drop.drag{border-color:#81a8ff;background:#1b3152}.drop .big{font-size:34px;line-height:1.2}.drop h3{margin:9px 0 5px;font-size:16px}.drop p{margin:0;color:#9eb2d1;font-size:12px}.button{display:inline-flex;gap:8px;align-items:center;justify-content:center;border:0;border-radius:11px;padding:12px 20px;cursor:pointer;background:#6a91ff;color:#071329;font-weight:750;font-size:14px;transition:.2s}.button:hover{background:#8db1ff}.button:disabled{opacity:.5;cursor:not-allowed}.minor{background:#263956;color:#deebff}.minor:hover{background:#364c6b}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.queue{margin-top:18px;display:none}.queue-item{padding:12px 0;border-bottom:1px solid #253450}.qname{display:flex;gap:8px;justify-content:space-between;font-size:13px}.qname span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%}.meter{height:7px;margin-top:9px;border-radius:99px;background:#26344d;overflow:hidden}.meter b{display:block;height:100%;background:linear-gradient(90deg,#5ca8ff,#83e1c3);width:0;transition:width .1s}.state-text{font-size:12px;color:#9eb0ca;margin-top:6px}
+.list{display:flex;flex-direction:column;gap:8px;max-height:470px;overflow-y:auto}.file{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #263956;background:#142138;border-radius:12px;min-width:0}.file .symbol{flex-shrink:0;border-radius:10px;background:#243b5f;width:39px;height:39px;display:grid;place-items:center;color:#bfd0ff;font-size:19px}.file .info{min-width:0;flex:1}.file .name{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.file .meta{font-size:11px;color:#96a9c6;margin-top:4px}.file a{color:#b8d1ff;border:1px solid #4b679d;text-decoration:none;border-radius:10px;padding:9px 11px;font-size:12px;white-space:nowrap}.file a:hover{background:#2f4568}.empty{border:1px dashed #3a4d6b;border-radius:13px;padding:31px 15px;color:#91a2be;text-align:center;font-size:13px}.notice{margin-top:16px;border:1px solid #263956;border-radius:15px;padding:17px 19px;background:#111c30;font-size:12px;color:#aabbd4;line-height:1.75}.notice strong{color:#f0f3fa}.notice .last{margin-top:10px;white-space:pre-line}
+@media(max-width:680px){.container{padding:20px 14px 40px}.header h1{font-size:20px}.brand{width:43px;height:43px}.cols{grid-template-columns:1fr}.card .top{padding:20px 18px 15px}.content{padding:18px}.welcome{padding:16px}.state{padding:6px 9px}.drop{padding:27px 12px}}
+.chat-text{width:100%;min-height:90px;resize:vertical;background:#142138;color:#e9eef8;border:1px solid #395075;border-radius:10px;padding:12px;font:inherit}.message{padding:12px;background:#142138;border:1px solid #263956;border-radius:10px}.message pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:8px 0;user-select:text}.message button{padding:6px 10px}.message-list{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+</style>
+</head>
+<body>
+<main class="container">
+<header class="header"><div class="brand">↔</div><div><h1>局域网文件驿站</h1><p class="muted">电脑与手机，直接互传文件和文字 · by pushoutWXS</p></div><div class="state" id="state">● 本地连接</div></header>
+<div class="welcome"><strong>已连接到电脑</strong><p>无需登录或安装应用。手机发送的文件会保存到电脑的“收到的文件”目录；电脑选择分享的文件可以直接从下方下载。</p></div>
+<article class="card" style="margin-bottom:18px"><div class="top"><h2>双向文字传输</h2><p>可发送多行文字，电脑端和手机端同步显示</p></div><div class="content"><div class="message-list" id="texts"></div><textarea id="text-input" class="chat-text" placeholder="输入或粘贴文字…" style="margin-top:12px"></textarea><div class="toolbar"><button id="send-text" class="button">发送文字到电脑</button><span id="text-status" class="muted" role="status"></span></div></div></article>
+<section class="cols">
+<article class="card"><div class="top"><h2>发送到电脑</h2><p>照片、视频、文档、压缩包都可以传</p></div><div class="content">
+<div class="drop" id="drop" role="button" tabindex="0"><div class="big">↑</div><h3>点这里选择文件</h3><p>也可直接拖拽到此处 · 支持多选 · 单文件最高 20GB</p></div>
+<input type="file" multiple id="picker" hidden><div class="toolbar"><button class="button" id="pick">选择文件</button><button class="button minor" id="cancel" style="display:none">取消当前传输</button></div>
+<div class="queue" id="queue"></div></div></article>
+<article class="card"><div class="top"><h2>电脑分享的文件</h2><p>点击下载，保存到当前设备</p></div><div class="content"><div id="list" class="list"><div class="empty">正在读取共享文件…</div></div><div class="toolbar"><button class="button minor" id="refresh">刷新文件列表</button></div></div></article>
+</section><div class="notice"><strong>最近活动</strong><div class="last" id="events">连接成功，等待文件传输</div><div style="margin-top:10px">安全提示：请只在可信任的 Wi-Fi / 局域网内使用。访问链接包含临时密钥，不要转发给陌生人；电脑窗口关闭后仍可传输，只有从托盘退出才会停止。文字历史仅在本次运行期间保留。</div></div>
+</main>
+<script>
+(()=>{
+'use strict';
+const base = location.pathname.replace(/\/$/, '');
+const $ = id => document.getElementById(id);
+const fmt = n => {if(n < 1024) return n+' B';const u=['KB','MB','GB','TB'];let i=-1;do{n/=1024;i++}while(n>=1024&&i<u.length-1);return n.toFixed(n>=100?0:n>=10?1:2)+' '+u[i]};
+const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a};
+const pick=$('picker'), queue=$('queue');let active=null;let busy=false;
+async function load(){try{const r=await fetch(base+'/api/list',{cache:'no-store'});if(!r.ok)throw new Error('无法访问电脑，请重新扫描二维码');const data=await r.json();const box=$('list');box.replaceChildren();
+if(!data.shared.length){box.appendChild(el('div','empty','电脑暂时还没有分享文件。请在电脑软件里点击「添加分享文件」。'))}
+for(const f of data.shared){const row=el('div','file');const symbol=el('div','symbol','↓');const info=el('div','info');info.append(el('div','name',f.name),el('div','meta',fmt(f.size)));const a=el('a',null,'下载');a.href=base+'/api/file?name='+encodeURIComponent(f.name);a.setAttribute('download',f.name);row.append(symbol,info,a);box.appendChild(row)}
+$('events').textContent=(data.events||[]).slice(0,5).map(e=>e.time+'  '+e.message).join('\n') || '暂无传输记录';$('state').textContent='● 已连接';
+}catch(e){$('state').textContent='● 连接失败';$('events').textContent=e.message||'无法连接到电脑'}}
+function transfer(file, row){return new Promise(resolve=>{const xhr=new XMLHttpRequest();active=xhr;let done=false;const finish=message=>{if(done)return;done=true;row.status.textContent=message;active=null;resolve()};xhr.open('POST',base+'/api/upload?name='+encodeURIComponent(file.name),true);xhr.timeout=0;xhr.upload.onprogress=e=>{if(e.lengthComputable){row.meter.style.width=Math.round(e.loaded/e.total*100)+'%';row.status.textContent='上传中 · '+Math.round(e.loaded/e.total*100)+'%'}};xhr.onload=()=>{if(xhr.status===200){row.meter.style.width='100%';finish('已发送到电脑')}else{let err='发送失败（'+xhr.status+'）';try{err=JSON.parse(xhr.responseText).error||err}catch{}finish(err)}};xhr.onerror=()=>finish('网络中断，发送失败');xhr.onabort=()=>finish('已取消');xhr.send(file)})}
+async function sendFiles(files){if(busy)return;const arr=Array.from(files);if(!arr.length)return;busy=true;$('pick').disabled=true;$('cancel').style.display='inline-flex';queue.style.display='block';for(const file of arr){const item=el('div','queue-item');const title=el('div','qname');title.append(el('span',null,file.name),el('span',null,fmt(file.size)));const meter=el('div','meter');const inner=el('b');meter.appendChild(inner);const status=el('div','state-text','等待发送');item.append(title,meter,status);queue.prepend(item);if(file.size>20*1024**3){status.textContent='超过单文件 20GB 限制';continue}await transfer(file,{meter:inner,status});}
+busy=false;active=null;$('pick').disabled=false;$('cancel').style.display='none';pick.value='';await load()}
+$('pick').onclick=()=>pick.click();$('drop').onclick=()=>pick.click();$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick.click()}};
+pick.onchange=()=>sendFiles(pick.files);$('cancel').onclick=()=>{if(active)active.abort()};$('refresh').onclick=load;
+const drop=$('drop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag')});drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');sendFiles(e.dataTransfer.files)});
+let lastTextId=-1, textLoading=false;
+async function loadTexts(){if(textLoading)return;textLoading=true;try{const r=await fetch(base+'/api/text',{cache:'no-store'});if(!r.ok)throw Error('文字连接失败');const {messages}=await r.json();const id=messages.length?messages[messages.length-1].id:0;if(id===lastTextId)return;lastTextId=id;const box=$('texts');box.replaceChildren();if(!messages.length)box.append(el('div','empty','暂无文字消息'));for(const m of messages){const item=el('div','message');const pre=el('pre',null,m.text);const copy=el('button','button minor','复制');copy.onclick=async()=>{try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(m.text)}else{const area=document.createElement('textarea');area.value=m.text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();area.setSelectionRange(0,area.value.length);const ok=document.execCommand('copy');area.remove();if(!ok)throw Error('copy')}copy.textContent='已复制'}catch{const range=document.createRange();range.selectNodeContents(pre);window.getSelection().removeAllRanges();window.getSelection().addRange(range);copy.textContent='已选中，请手动复制'}};item.append(el('div','muted',m.time+' · '+(m.direction==='pc'?'电脑':'手机')),pre,copy);box.append(item)}box.scrollTop=box.scrollHeight}catch(e){$('text-status').textContent=e.message}finally{textLoading=false}}
+$('send-text').onclick=async()=>{const input=$('text-input'), btn=$('send-text'), value=input.value;if(!value.trim())return;btn.disabled=true;try{const r=await fetch(base+'/api/text',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:value});const data=await r.json();if(!r.ok)throw Error(data.error);if(input.value===value)input.value='';$('text-status').textContent='已发送';await loadTexts()}catch(e){$('text-status').textContent=e.message||'发送失败'}finally{btn.disabled=false}};
+load();setInterval(load,5000);loadTexts();setInterval(loadTexts,1500);
+})();
+</script>
+</body>
+</html>
