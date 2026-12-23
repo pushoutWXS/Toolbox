@@ -1,0 +1,6 @@
+.venv/
+lib/
+__pycache__/
+*.py[cod]
+app.log
+config.json
