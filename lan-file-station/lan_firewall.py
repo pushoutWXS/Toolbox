@@ -19,7 +19,8 @@ def encode_command(script: str) -> str:
 
 
 def ps_literal(value: str) -> str:
-    return "'" + value.replace("'", "''") + "'"
+    encoded = base64.b64encode(value.encode('utf-8')).decode('ascii')
+    return "([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + encoded + "')))"
 
 
 def rule_script(program: str, port: int) -> str:
@@ -39,7 +40,7 @@ try {{
         Direction = 'Inbound'
         Action = 'Allow'
         Enabled = 'True'
-        Profile = 'Private'
+        Profile = 'Any'
         Protocol = 'TCP'
         LocalPort = '{port}'
         RemoteAddress = 'LocalSubnet'

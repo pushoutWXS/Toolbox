@@ -6,6 +6,6 @@ by **pushoutWXS**
 
 | 工具 | 功能 | 版本 |
 | --- | --- | --- |
-| [局域网文件驿站](lan-file-station/) | Windows 与手机浏览器之间双向文件、文字传输 | v1.1.0 |
+| [局域网文件驿站](lan-file-station/) | Windows 与手机浏览器之间双向文件、文字传输 | v1.2.0 |
 
 运行版请见 [Releases](../../releases)。

@@ -12,9 +12,9 @@ class TestFirewall(unittest.TestCase):
     def test_rule_is_scoped_and_idempotent(self):
         program = r"C:\Users\Test's PC\LANTransfer.exe"
         script = firewall.rule_script(program, 8766)
-        for value in ("Profile = 'Private'", "Action = 'Allow'", "Direction = 'Inbound'",
+        for value in ("Profile = 'Any'", "Action = 'Allow'", "Direction = 'Inbound'",
                       "Protocol = 'TCP'", "LocalPort = '8766'", "RemoteAddress = 'LocalSubnet'",
-                      "EdgeTraversalPolicy = 'Block'", "Test''s PC", 'Set-NetFirewallRule',
+                      "EdgeTraversalPolicy = 'Block'", base64.b64encode(program.encode("utf-8")).decode("ascii"), 'Set-NetFirewallRule',
                       'New-NetFirewallRule', 'ActiveStore'):
             self.assertIn(value, script)
         self.assertEqual(script, firewall.rule_script(program, 8766))

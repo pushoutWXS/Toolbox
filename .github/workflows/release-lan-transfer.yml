@@ -19,7 +19,7 @@ jobs:
         working-directory: lan-file-station
         shell: pwsh
     env:
-      RELEASE_TAG: lan-file-station-v1.1.0
+      RELEASE_TAG: lan-file-station-v1.2.0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,21 +39,21 @@ jobs:
           $proc = Start-Process -FilePath (Join-Path $PWD 'dist/LANTransfer.exe') -ArgumentList @('--self-test', ('"' + $report + '"')) -Wait -PassThru
           if ($proc.ExitCode -ne 0 -or !(Test-Path $report)) { throw 'Executable smoke test failed' }
           $result = Get-Content $report -Raw | ConvertFrom-Json
-          if (!$result.ok -or !$result.frozen -or !$result.qr -or !$result.http_upload) { throw 'Unexpected self-test result' }
+          if (!$result.ok -or !$result.frozen -or !$result.qr -or !$result.http_upload -or !$result.multi_device) { throw 'Unexpected self-test result' }
       - name: Package release
         run: |
-          Compress-Archive -Path dist/LANTransfer.exe,README.md,THIRD_PARTY_NOTICES.md -DestinationPath dist/LANTransfer-v1.1.0-windows-x64.zip
+          Compress-Archive -Path dist/LANTransfer.exe,README.md,THIRD_PARTY_NOTICES.md -DestinationPath dist/LANTransfer-v1.2.0-windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: LANTransfer-v1.1.0-windows-x64
+          name: LANTransfer-v1.2.0-windows-x64
           path: |
             lan-file-station/dist/LANTransfer.exe
-            lan-file-station/dist/LANTransfer-v1.1.0-windows-x64.zip
-      - name: Publish version 1.1.0
+            lan-file-station/dist/LANTransfer-v1.2.0-windows-x64.zip
+      - name: Publish version 1.2.0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -eq 0) { Write-Host 'Release already exists; preserving existing assets.'; exit 0 }
-          gh release create $env:RELEASE_TAG dist/LANTransfer.exe dist/LANTransfer-v1.1.0-windows-x64.zip --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title '局域网文件驿站 v1.1.0' --notes 'by pushoutWXS。新增电脑端一键防火墙授权：仅允许当前程序、实际 TCP 端口、专用网络和本地子网。仍需 Windows UAC 确认。保留所有原有传输功能。'
+          gh release create $env:RELEASE_TAG dist/LANTransfer.exe dist/LANTransfer-v1.2.0-windows-x64.zip --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title '局域网文件驿站 v1.2.0' --notes 'by pushoutWXS。多设备独立会话、目标设备选择、定向文件及文字发送，首次连接自动选中；一键防火墙授权支持专用、公用及域网络配置文件，仅放行实际 TCP 端口与本地子网。'
           if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }
