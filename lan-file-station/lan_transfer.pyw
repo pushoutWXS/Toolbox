@@ -16,6 +16,7 @@ ROOT = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT))
 from qrcode import QRCode, constants
 from lan_core import LocalTransferServer, local_ipv4_addresses
+from lan_firewall import authorize_firewall
 import pystray
 from PIL import Image, ImageDraw
 
@@ -64,6 +65,7 @@ class LanTransferApp(tk.Tk):
         self.configure(bg=BG)
         self._queue = queue.Queue()
         self._copy_busy = False
+        self._firewall_busy = False
 
         directory = downloads_path() / '局域网文件驿站'
         self.received = directory / '收到的文件'
@@ -117,6 +119,10 @@ class LanTransferApp(tk.Tk):
         self.text(header, '局域网文件驿站', 23, FG, 'bold').pack(side='left')
         tk.Label(header, text='● 运行中', bg='#14362e', fg='#9becb9',
                  font=('Microsoft YaHei UI', 10), padx=13, pady=7).pack(side='right')
+        self.firewall_btn = self.button(header, '一键防火墙授权', self.grant_firewall)
+        self.firewall_btn.pack(side='right', padx=(0, 10))
+        if sys.platform != 'win32':
+            self.firewall_btn.config(state='disabled')
         self.text(self, '电脑作为传输站，手机直接通过浏览器互传文件和文字 · by pushoutWXS', 11, MUTED).pack(
             anchor='w', padx=30, pady=(0, 18))
 
@@ -296,6 +302,23 @@ class LanTransferApp(tk.Tk):
         self.server.new_token()
         self.update_address()
 
+    def grant_firewall(self):
+        if self._firewall_busy:
+            return
+        self._firewall_busy = True
+        self.firewall_btn.config(state='disabled', text='正在授权…')
+        port = self.server.port
+
+        def worker():
+            try:
+                authorize_firewall(port)
+            except Exception as exc:
+                self._queue.put({'firewall': 'error', 'message': str(exc)})
+            else:
+                self._queue.put({'firewall': 'ok', 'port': port})
+
+        threading.Thread(target=worker, daemon=True).start()
+
     def add_shared(self):
         if self._copy_busy:
             return
@@ -328,6 +351,16 @@ class LanTransferApp(tk.Tk):
                     return
                 elif event.get('tray') == 'show':
                     self.show_window()
+                elif event.get('firewall'):
+                    self._firewall_busy = False
+                    self.firewall_btn.config(state='normal', text='一键防火墙授权')
+                    if event['firewall'] == 'ok':
+                        msg = f"已添加 TCP {event['port']} 专用网络防火墙规则（仅本地子网）。"
+                        self.log(msg)
+                        messagebox.showinfo('防火墙授权成功', msg + '\n请重新扫码连接。若仍无法连接，请确认当前网络为可信的专用网络，并检查 VPN、隔离或其他防火墙策略。')
+                    else:
+                        self.log('防火墙授权未完成：' + event['message'])
+                        messagebox.showwarning('防火墙授权未完成', event['message'])
                 elif event.get('done'):
                     self._copy_busy = False
                     self.share_btn.config(state='normal', text='添加分享文件')
@@ -425,3 +458,4 @@ if __name__ == '__main__':
     finally:
         if instance:
             instance.close()
+

@@ -1,0 +1,59 @@
+name: Build LAN Transfer for Windows
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lan-file-station/**'
+      - '.github/workflows/release-lan-transfer.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lan-transfer-windows-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: lan-file-station
+        shell: pwsh
+    env:
+      RELEASE_TAG: lan-file-station-v1.1.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install and test
+        run: |
+          python -m pip install -r requirements.txt pyinstaller
+          python -m unittest discover -s tests -v
+      - name: Build Windows executable
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name LANTransfer --add-data "web;web" --hidden-import pystray._win32 --hidden-import qrcode.image.pil lan_transfer.pyw
+      - name: Smoke test executable
+        run: |
+          $report = Join-Path $PWD 'release-test.json'
+          $proc = Start-Process -FilePath (Join-Path $PWD 'dist/LANTransfer.exe') -ArgumentList @('--self-test', ('"' + $report + '"')) -Wait -PassThru
+          if ($proc.ExitCode -ne 0 -or !(Test-Path $report)) { throw 'Executable smoke test failed' }
+          $result = Get-Content $report -Raw | ConvertFrom-Json
+          if (!$result.ok -or !$result.frozen -or !$result.qr -or !$result.http_upload) { throw 'Unexpected self-test result' }
+      - name: Package release
+        run: |
+          Compress-Archive -Path dist/LANTransfer.exe,README.md,THIRD_PARTY_NOTICES.md -DestinationPath dist/LANTransfer-v1.1.0-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LANTransfer-v1.1.0-windows-x64
+          path: |
+            lan-file-station/dist/LANTransfer.exe
+            lan-file-station/dist/LANTransfer-v1.1.0-windows-x64.zip
+      - name: Publish version 1.1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Host 'Release already exists; preserving existing assets.'; exit 0 }
+          gh release create $env:RELEASE_TAG dist/LANTransfer.exe dist/LANTransfer-v1.1.0-windows-x64.zip --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title '局域网文件驿站 v1.1.0' --notes 'by pushoutWXS。新增电脑端一键防火墙授权：仅允许当前程序、实际 TCP 端口、专用网络和本地子网。仍需 Windows UAC 确认。保留所有原有传输功能。'
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }
