@@ -1,7 +1,7 @@
 import os, sys, json, logging, ctypes, time
 from ctypes import wintypes
 from pathlib import Path
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "lib"))
 from PySide6 import QtCore, QtGui, QtWidgets, QtNetwork
 from pycaw.pycaw import AudioUtilities
